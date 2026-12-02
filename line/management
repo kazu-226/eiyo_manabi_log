@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>無料 食事チェック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* VOICE everyday tool for a sports nutrition coach, clear and warm
+   IDEA a Japanese 食券 (meal ticket) printed with your day's portions
+   PICTURE the ticket: big kcal on a saffron field, P/F/C rows, perforated edge
+   COLOUR white ground, soft leaf green field and buttons, coral protein, rice-gold carbs, olive fat: calm and safe
+   TYPE Zen Maru Gothic (rounded) 900 for figures, 500 for text
+   LAYOUT inputs left, ticket right on a laptop; phone: title, ticket, inputs */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#131a16);--ink:light-dark(#1f2a24,#eef3ef);--mute:light-dark(#5c6b62,#a9b7ae);--line:light-dark(#dbe7df,#2e3a33);--panel:light-dark(#ffffff,#1a231e);--saf:light-dark(#ffffff,#1e3a2a);--safink:light-dark(#1b4d32,#d6f0df);--acc:light-dark(#2e8b57,#6cc791);--onacc:light-dark(#ffffff,#0f2618);--p:#e8735f;--c:#e2a53a;--f:#8aa840;--paper:light-dark(#ffffff,#17201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;letter-spacing:-.02em;font-weight:900;margin:0 0 6px;text-wrap:balance}
+.lead{margin:0 0 24px;color:var(--mute);max-width:60ch}
+.sub1{margin:0 0 18px;font-size:18px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,32px);max-width:760px}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px);display:grid;gap:18px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label,.lbl{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.hint{font-weight:500;color:var(--mute);font-size:13px}
+input[type=number],select{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.unit input{padding-right:44px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 0;min-height:44px;font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;cursor:pointer;padding:6px 8px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.seg button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.req{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#d9534f;border-radius:4px;padding:1px 6px;vertical-align:2px;margin-left:4px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.sample{font-size:13px;color:var(--mute);margin:0}
+.checks{display:grid;gap:4px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+input[type=text]:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button:hover,.seg button:hover{border-color:var(--acc)}
+.chips button{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.checks label{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px;min-height:44px;margin:0;cursor:pointer}
+.checks label[hidden]{display:none}
+.checks input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.shot{font-size:14px;font-weight:700;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px dashed var(--acc)}
+</style>
+<section class="band"><div class="wrap">
+<h1>無料 食事チェック</h1>
+<p class="sub1">あなたの1日の食事から不足している栄養を見つけます。</p>
+<style>
+.me h2{font-size:24px;font-weight:900;margin:8px 0 14px}
+.who{display:flex;gap:18px;align-items:center;margin:0 0 16px}
+.who img{flex:none;width:120px;height:120px;border-radius:16px;object-fit:cover}
+.who b{display:block;font-size:20px;font-weight:900;margin-bottom:4px}
+.who p{margin:0;font-size:15px;line-height:1.75}
+.why{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:0 14px 14px 0;padding:16px 20px;margin:0 0 22px}
+.why h3{font-size:16px;font-weight:900;margin:0 0 8px;color:var(--acc)}
+.why p{margin:0 0 10px;font-size:15px;line-height:1.8}.why p:last-child{margin:0}
+@media(max-width:480px){.who img{width:96px;height:96px}}
+</style>
+<div class="me">
+<h2>私について</h2>
+<div class="who">
+<img src="data:image/jpeg;base64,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" alt="一輪車に乗るカズ">
+<div><b>カズ</b><p>一輪車歴18年。世界大会でソロ・リレー優勝。競技を通してスポーツ栄養の大切さに気づき、「スポーツ栄養プランナー」を取得しました。</p></div>
+</div>
+<div class="why">
+<h3>なぜ、栄養のことを発信しているのか</h3>
+<p>「これだけ練習しているのに、思うように伸びない」——競技を続ける中で、僕は何度もこの壁にぶつかってきました。技術でも練習量でもなく、抜けていたのは「日々の食事と栄養」という土台でした。</p>
+<p>そこに向き合うようになって、体づくりへの向き合い方そのものが変わりました。頑張っている人ほど、栄養で遠回りしてほしくない。だから僕は、「何を使うか」ではなく「どう選ぶか」を伝えています。</p>
+</div>
+</div>
+<style>
+.guide{max-width:760px;margin:0 0 24px;padding:18px 20px;border-radius:16px;background:var(--saf);color:var(--safink);border:1.5px solid var(--acc)}
+.guide p{margin:0 0 6px}.guide p:last-child{margin:0}
+.guide ol{margin:6px 0 8px;padding-left:1.4em}.guide li{margin:2px 0}
+</style>
+<div class="guide">
+<ol>
+<li>下の質問に答える（1分ほど）</li>
+<li>「LINEで送る」ボタンを押す（LINEのトークが、内容が入った状態で開きます）</li>
+<li>そのまま送信して、練習がある日の1日分の食事（朝・昼・夜・間食の写真か内容）も送る</li>
+<li>届いた順に、足りないものと今日からできる改善ポイントをカズがお返事します（料金はかかりません）</li>
+</ol>
+<p>食事の写真は後からでも大丈夫です。</p>
+<p>※入力した体重や年齢は、送られません。</p>
+</div>
+<div class="grid">
+<form class="form" id="f" autocomplete="off">
+<h2 style="margin:0;font-size:22px;font-weight:900">あなたについて教えてください</h2>
+<p style="margin:-10px 0 0;font-weight:700;font-size:15px">なるべく正確にアドバイスするための質問です。わかる範囲で答えてください。</p>
+<div>
+<span class="lbl">性別 <span class="req">必須</span></span>
+<div class="seg" data-k="sex"><button type="button" data-v="m" aria-pressed="false">男性</button><button type="button" data-v="f" aria-pressed="false">女性</button></div>
+</div>
+<div class="row2">
+<div><label for="age">年齢 <span class="req">必須</span></label><div class="unit"><input id="age" type="number" inputmode="numeric" min="10" max="90" placeholder="例：30"><span>歳</span></div></div>
+<div><label for="wt">体重 <span class="req">必須</span></label><div class="unit"><input id="wt" type="number" inputmode="decimal" min="30" max="150" step="0.1" placeholder="例：65"><span>kg</span></div></div>
+</div>
+<div>
+<label for="freq">練習の頻度 <span class="req">必須</span></label>
+<select id="freq"><option value="" selected>選んでください</option><option value="0">練習なし</option><option value="1">週1回</option><option value="2">週2回</option><option value="3">週3回</option><option value="4">週4回</option><option value="5">週5回</option><option value="6">週6回</option><option value="7">週7回</option></select>
+</div>
+<div>
+<label for="mins">1回の練習時間 <span class="req">必須</span></label>
+<select id="mins"><option value="" selected>選んでください</option><option value="30">30分</option><option value="60">1時間</option><option value="90">1時間30分</option><option value="120">2時間</option><option value="180">3時間</option><option value="240">4時間以上</option></select>
+</div>
+<div>
+<span class="lbl">練習の強さ <span class="req">必須</span> <span class="hint">（息の上がり方で選ぶ）</span></span>
+<div class="seg" data-k="int"><button type="button" data-v="light" aria-pressed="false">軽い</button><button type="button" data-v="mid" aria-pressed="false">ふつう</button><button type="button" data-v="hard" aria-pressed="false">きつい</button></div>
+<p class="hint" id="inthint" style="margin:6px 0 0"></p>
+</div>
+<div>
+<span class="lbl">目的 <span class="req">必須</span></span>
+<div class="seg" data-k="goal"><button type="button" data-v="keep" aria-pressed="false">維持・競技力アップ</button><button type="button" data-v="up" aria-pressed="false">増量</button><button type="button" data-v="down" aria-pressed="false">減量</button></div>
+</div>
+<div>
+<label for="sport">競技名 <span class="req">必須</span></label>
+<input id="sport" type="text" maxlength="30" placeholder="例：一輪車、陸上（中距離）、サッカー">
+</div>
+<div>
+<label for="worry">いま気になっていること <span class="hint">（任意）</span></label>
+<textarea id="worry" rows="3" maxlength="300" placeholder="例：練習後に食欲がない／夕方の練習でバテる／体重を増やしたい"></textarea>
+<div class="chips" id="chips"><button type="button">疲れが抜けない</button><button type="button">練習後に食欲がない</button><button type="button">体重を増やしたい</button><button type="button">体を絞りたい</button><button type="button">練習中にバテる</button></div>
+</div>
+<div>
+<span class="lbl">確認 <span class="hint">（任意・安全にアドバイスするための確認です。当てはまるものがあればチェックしてください）</span></span>
+<div class="checks">
+<label><input type="checkbox" id="c1">短い期間で、体重が急に減っている</label>
+<label id="c2w" hidden><input type="checkbox" id="c2">生理が止まっている・乱れている</label>
+<label><input type="checkbox" id="c3">食べることへの強い不安や、極端な食事制限がある</label>
+<label><input type="checkbox" id="c4">持病や、治療中の病気がある</label>
+<label><input type="checkbox" id="c5">学生である</label>
+<label><input type="checkbox" id="c6">20歳以下である</label>
+</div>
+</div>
+</form>
+
+<div class="ticketcol">
+<style>
+.send{margin-bottom:18px;border:2px solid var(--acc);border-radius:16px;padding:clamp(16px,2.6vw,24px);background:var(--bg)}
+.send h2{font-size:20px;font-weight:900;margin:0 0 4px}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+.picks label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;margin:0}
+.picks input{width:18px;height:18px;accent-color:var(--p)}
+.card{background:var(--paper);border:1px dashed var(--mute);border-radius:12px;padding:14px 16px}
+.card .ct{font-weight:900;font-size:15px;margin:0 0 8px}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+.card dt{color:var(--mute);white-space:nowrap}
+.card dd{margin:0;font-weight:700}
+.card .empty{color:var(--mute);margin:0;font-size:14px}
+</style>
+<div class="send">
+<h2>LINEで送る内容</h2>
+<p class="hint" style="margin:0 0 12px">下のボタンを押すと、LINEのトークにこの内容が入った状態で開きます。体重と年齢は送られません。</p>
+<div class="card" id="card"></div>
+<button class="btn" type="button" id="copy">LINEで送る</button>
+<p class="copied" id="copied"></p>
+<textarea id="manual" rows="8" readonly hidden style="margin-top:8px;font-size:15px"></textarea>
+</div>
+<style>
+.ticket{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.thead{background:var(--saf);color:var(--safink);border-bottom:1.5px dashed var(--line);padding:20px clamp(18px,3vw,28px) 22px;position:relative}
+.thead::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;background:radial-gradient(circle at 7px 7px,var(--paper) 6px,transparent 6.5px) 0 0/20px 14px repeat-x}
+.tk-top{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14px}
+.big{font-size:clamp(52px,8vw,84px);font-weight:900;line-height:1;letter-spacing:-.03em;margin:10px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.32em;letter-spacing:0;margin-left:6px}
+.sub{font-size:15px;font-weight:700}
+.tbody{padding:26px clamp(18px,3vw,28px) 22px}
+.mac{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.mac b{font-size:16px}
+.mac .v{font-weight:900;font-size:22px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.mac .v small{font-size:13px;font-weight:700;margin-left:2px}
+.mac .note{grid-column:2 / 4;font-size:13px;color:var(--mute);margin-top:-2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.track{height:12px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:6px;position:relative;overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;border-radius:6px;transition:left .35s,width .35s}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:18px 0 6px}
+.bar span{transition:width .35s;display:block}
+.barlbl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.msg{margin:16px 0 0;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.msg:empty{display:none}
+.btn{margin-top:16px;width:100%;min-height:52px;font:inherit;font-weight:700;font-size:16px;border-radius:999px;border:0;background:var(--acc);color:var(--onacc);cursor:pointer}
+.copied{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0;min-height:1.2em}
+.minor{padding:28px clamp(18px,3vw,28px)}
+.minor p{margin:0 0 8px}
+</style>
+<div class="ticket" aria-live="polite">
+<div id="adult">
+<div class="thead">
+<div class="tk-top"><span>練習がある日のエネルギー</span><span id="tagline">男性・30歳・65kg</span></div>
+<div class="big"><span id="kcal">0</span><small>kcal</small></div>
+<div class="sub">休みの日は 約<span id="rest">0</span>kcal</div>
+</div>
+<div class="tbody">
+<div class="mac"><b><span class="dot" style="background:var(--p)"></span>たんぱく質</b><div class="track"><i id="tp" style="background:var(--p)"></i></div><span class="v" id="vp">0<small>g</small></span><span class="note" id="np"></span></div>
+<div class="mac"><b><span class="dot" style="background:var(--c)"></span>炭水化物</b><div class="track"><i id="tc" style="background:var(--c)"></i></div><span class="v" id="vc">0<small>g</small></span><span class="note" id="nc"></span></div>
+<div class="mac"><b><span class="dot" style="background:var(--f)"></span>脂質</b><div class="track"><i id="tf" style="background:var(--f)"></i></div><span class="v" id="vf">0<small>g</small></span><span class="note">エネルギーの20〜30%</span></div>
+<div class="bar" aria-hidden="true"><span id="bp" style="background:var(--p)"></span><span id="bf" style="background:var(--f)"></span><span id="bc" style="background:var(--c)"></span></div>
+<div class="barlbl"><span id="lp"></span><span id="lf"></span><span id="lc"></span></div>
+<style>
+.vmh{font-size:16px;font-weight:900;margin:22px 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vmh span{font-size:13px;font-weight:500;color:var(--mute)}
+.vm{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:6px}
+.vm div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.vm b{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.vm em{font-style:normal;font-weight:900;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vm em small{font-size:12px;margin-left:2px}
+.chk{margin:0;font-weight:700;font-size:15px}
+</style>
+<p class="vmh">ビタミン・ミネラル（1日）<span id="vmnote"></span></p>
+<div class="vm" id="vm"></div>
+<p class="vmh">確認でチェックした項目</p>
+<p class="chk" id="chk"></p>
+<p class="msg" id="msg"></p>
+</div>
+</div>
+<div id="empty" class="minor">
+<p style="font-weight:900;font-size:20px">すべての必須項目に答えると、ここに結果が出ます</p>
+<p id="emptymsg" style="font-weight:700"></p>
+</div>
+<div id="minor" class="minor" hidden>
+<p style="font-weight:900;font-size:22px">18歳未満は数字を出しません</p>
+<p>成長期は、体をつくる分のエネルギーが上乗せされるため、この計算では正しく出せません。食事の内容はLINEで送ってもらえれば、バランスの面からお返事します。保護者の方にも内容を伝えてください。</p>
+</div>
+<div id="stop" class="minor" hidden>
+<p style="font-weight:900;font-size:22px">医療機関への相談をおすすめします</p>
+<p>チェックした内容があるときは、食事の量を数字で決める前に、まず医師に相談してください。体の状態によって、必要な量や気をつけることが変わるためです。</p>
+<p style="font-weight:700" id="stopchk"></p>
+<p>LINEでは、上の「LINEで送る内容」をそのまま送ってください。</p>
+</div>
+</div>
+
+</div>
+</div>
+</div></section>
+
+<style>
+.basis{background:var(--panel);border-top:1px solid var(--line)}
+.basis h2{font-size:24px;font-weight:900;margin:0 0 14px;letter-spacing:-.01em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px}
+.cols h3{font-size:16px;margin:0 0 6px}
+.cols p,.cols li{font-size:15px;margin:0 0 6px;color:var(--ink)}
+.cols ul{margin:0;padding-left:1.2em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.src{font-size:13px;color:var(--mute);margin-top:16px}
+</style>
+<section class="band basis"><div class="wrap">
+<h2>計算のしかた</h2>
+<div class="cols">
+<div>
+<h3>エネルギー</h3>
+<p>基礎代謝量 × 1.5（ふだんの生活）＋ 練習で使う分 ＋ 目的の調整。</p>
+<ul>
+<li>基礎代謝量 ＝ 体重 × 基礎代謝基準値（右の表）</li>
+<li>練習で使う分 ＝（強さのメッツ − 1）× 体重 × 時間 × 1.05</li>
+<li>メッツ：軽い 4、ふつう 6.5、きつい 9</li>
+<li>増量は ＋300kcal、減量は −300kcal</li>
+</ul>
+</div>
+<div>
+<h3>たんぱく質・炭水化物・脂質</h3>
+<ul>
+<li>たんぱく質（体重1kgあたり）：軽い 1.2〜1.4g、ふつう 1.4〜1.7g、きつい 1.6〜2.0g。増量・減量のときは 1.6〜2.0g</li>
+<li>炭水化物（練習がある日）：45分以下か軽い練習 3〜5g、1時間30分まで 5〜7g、3時間まで 6〜10g、それ以上 8〜12g</li>
+<li>脂質：エネルギーの20〜30%</li>
+<li>ご飯は茶碗1杯（150g）で炭水化物 約55gとして計算</li>
+</ul>
+</div>
+<div>
+<h3>ビタミン・ミネラル</h3>
+<ul>
+<li>性別・年齢ごとの推奨量（ビタミンDは目安量）を表示</li>
+<li>ビタミンB1・B2はエネルギーの量に合わせて必要量が増えるため、練習日のエネルギーに合わせて増やしています</li>
+<li>女性の鉄は、50歳未満は生理がある場合、50歳以上はない場合の値</li>
+<li>汗をたくさんかく人や練習量が多い人は、鉄などのミネラルがもっと必要になることがあります</li>
+</ul>
+</div>
+<div>
+<h3>基礎代謝基準値（kcal/kg/日）</h3>
+<div class="scroll"><table>
+<thead><tr><th>年齢</th><th>男性</th><th>女性</th></tr></thead>
+<tbody id="bmt"></tbody>
+</table></div>
+</div>
+</div>
+<p class="src">基礎代謝基準値、ビタミン・ミネラルの値は厚生労働省「日本人の食事摂取基準（2025年版）」より。数字は目安で、体格や体質による個人差があります。持病のある方や、体重が急に減っている方は医療機関に相談してください。</p>
+</div></section>
+
+<script>
+{
+const BM={m:[[18,23.7],[30,22.5],[50,21.8],[65,21.6],[75,21.5]],f:[[18,22.1],[30,21.9],[50,20.7],[65,20.7],[75,20.7]]};
+const AGE=['18〜29歳','30〜49歳','50〜64歳','65〜74歳','75歳以上'];
+const MET={light:4,mid:6.5,hard:9};
+const EER={m:[2600,2750,2650,2350,2250],f:[1950,2050,1950,1850,1750]};
+const VM={m:{D:[9,9,9,9,9],B1:[1.1,1.2,1.1,1.0,1.0],B2:[1.6,1.7,1.6,1.4,1.4],C:[100,100,100,100,100],Ca:[800,750,750,750,750],Mg:[340,380,370,350,330],Fe:[7.0,7.5,7.0,7.0,6.5],Zn:[9.0,9.5,9.5,9.0,9.0]},
+f:{D:[9,9,9,9,9],B1:[0.8,0.9,0.8,0.8,0.7],B2:[1.2,1.2,1.2,1.1,1.1],C:[100,100,100,100,100],Ca:[650,650,650,650,600],Mg:[280,290,290,280,270],Fe:[6.0,6.0,6.0,6.0,5.5],FeM:[10.0,10.5,10.5],Zn:[7.5,8.0,8.0,7.5,7.0]}};
+const VMN=[['D','ビタミンD','μg'],['B1','ビタミンB1','mg'],['B2','ビタミンB2','mg'],['C','ビタミンC','mg'],['Ca','カルシウム','mg'],['Mg','マグネシウム','mg'],['Fe','鉄','mg'],['Zn','亜鉛','mg']];
+const PRO={light:[1.2,1.4],mid:[1.4,1.7],hard:[1.6,2.0]};
+const INTH={light:'会話しながらできるくらい（技術練習・軽いジョグなど）',mid:'息は上がるが続けられるくらい',hard:'息が切れる・追い込み練習・試合形式'};
+const st={sex:null,int:null,goal:null};
+const $=id=>document.getElementById(id);
+document.getElementById('bmt').innerHTML=AGE.map((a,i)=>`<tr><td>${a}</td><td class="n">${BM.m[i][1]}</td><td class="n">${BM.f[i][1]}</td></tr>`).join('');
+const r50=x=>Math.round(x/50)*50;
+const r5=x=>Math.round(x/5)*5;
+const fmt=x=>x.toLocaleString('ja-JP');
+let last='';let R={};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sport0=()=>$('sport').value.trim()||'未入力',worry0=()=>$('worry').value.trim()||'なし';
+const calc=()=>{
+  const age=parseFloat($('age').value),w=parseFloat($('wt').value),fr=+$('freq').value,mins=+$('mins').value;
+  $('inthint').textContent=st.int?INTH[st.int]:'';
+  $('c2w').hidden=st.sex!=='f';
+  const CH=[['c1','体重が急に減っている'],['c2','生理が止まっている・乱れている'],['c3','食べることへの強い不安・極端な食事制限'],['c4','持病・治療中の病気がある'],['c5','学生である'],['c6','20歳以下である']];
+  const chk=CH.filter(([id])=>$(id).checked&&!(id==='c2'&&st.sex!=='f')).map(x=>x[1]).join('、')||'なし';
+  $('chk').textContent=chk;$('stopchk').textContent='チェックした項目：'+chk;
+  const stop=$('c1').checked||$('c3').checked||$('c4').checked||(st.sex==='f'&&$('c2').checked);
+  const noPrac=$('freq').value==='0';
+  const miss=[];
+  if(!st.sex)miss.push('性別');if(isNaN(age))miss.push('年齢');if(isNaN(w))miss.push('体重');
+  if($('freq').value==='')miss.push('練習の頻度');
+  if(!noPrac&&$('mins').value==='')miss.push('1回の練習時間');
+  if(!noPrac&&!st.int)miss.push('練習の強さ');
+  if(!st.goal)miss.push('目的');
+  if(!$('sport').value.trim())miss.push('競技名');
+  const blank=miss.length>0;
+  $('empty').hidden=!blank;$('copy').disabled=blank;$('manual').hidden=true;
+  $('copied').textContent=blank?'未入力の項目があります：'+miss.join('、'):'';
+  if(blank){$('emptymsg').textContent='未入力：'+miss.join('、');$('minor').hidden=true;$('stop').hidden=true;$('adult').hidden=true;R={status:'未入力の項目があります'};card();return}
+  const minor=age<18;
+  $('minor').hidden=!minor;$('stop').hidden=minor||!stop;$('adult').hidden=minor||stop;
+  const sport=$('sport').value.trim(),worry=$('worry').value.trim();
+  R={chk,sport:sport||'未入力',worry:worry||'なし',status:minor?'18歳未満のため、数字は出していません':stop?'確認項目に当てはまるため、数字は出していません（医療機関への相談をおすすめ）':'',sex:st.sex==='m'?'男性':'女性',age:age>=18?Math.floor(age/10)*10+'代':'10代'};
+  if(minor||stop||!(w>=30&&w<=150)||!(age>=18&&age<=100)){if(!minor&&!stop){$('msg').textContent='体重は30〜150kg、年齢は18歳以上で入れてください。';R.status='入力を確認中'}card();return}
+  const base=(BM[st.sex].filter(b=>age>=b[0]).pop()||BM[st.sex][0])[1];
+  const bmr=base*w;
+  const ex=fr===0?0:(MET[st.int]-1)*w*(mins/60)*1.05;
+  const adj=st.goal==='up'?300:st.goal==='down'?-300:0;
+  const E=r50(bmr*1.5+ex+adj),Er=r50(bmr*1.5+adj);
+  let pr=fr===0?[1.0,1.2]:PRO[st.int].slice();
+  if(st.goal!=='keep'&&fr>0)pr=[Math.max(pr[0],1.6),2.0];
+  let cr;
+  if(fr===0)cr=[3,5];
+  else if(mins<=45||st.int==='light')cr=[3,5];
+  else if(mins<=90)cr=[5,7];
+  else if(mins<=180)cr=[6,10];
+  else cr=[8,12];
+  const P=[r5(pr[0]*w),r5(pr[1]*w)],C=[r5(cr[0]*w),r5(cr[1]*w)],F=[r5(E*.2/9),r5(E*.3/9)];
+  $('kcal').textContent=fmt(E);$('rest').textContent=fmt(Er);
+  const INTN={light:'軽い',mid:'ふつう',hard:'きつい'},GOALN={keep:'維持',up:'増量',down:'減量'};
+  const prac=fr===0?'練習なし':`週${fr}回・${$('mins').selectedOptions[0].text}・${INTN[st.int]}`;
+  $('tagline').textContent=`${prac}／${GOALN[st.goal]}`;
+  $('vp').innerHTML=`${P[0]}〜${P[1]}<small>g</small>`;
+  $('vc').innerHTML=`${fmt(C[0])}〜${fmt(C[1])}<small>g</small>`;
+  $('vf').innerHTML=`${F[0]}〜${F[1]}<small>g</small>`;
+  const pm=[Math.round(P[0]/3),Math.round(P[1]/3)];
+  $('np').textContent=`1食あたり ${pm[0]}〜${pm[1]}g（3食で分けた場合）`;
+  const bowls=((C[0]+C[1])/2/55).toFixed(1);
+  $('nc').textContent=`すべてご飯でとると 茶碗約${bowls}杯分`;
+  const set=(id,lo,hi,max)=>{const t=$(id);t.style.left=(lo/max*100)+'%';t.style.width=Math.max(2,(hi-lo)/max*100)+'%'};
+  set('tp',P[0],P[1],w*2.4);set('tc',C[0],C[1],w*12.5);set('tf',F[0],F[1],E*.35/9);
+  const pk=(P[0]+P[1])/2*4,ck=(C[0]+C[1])/2*4,fk=E*.25;
+  const tot=pk+ck+fk;
+  const sh=[pk,fk,ck].map(x=>Math.round(x/tot*100));
+  $('bp').style.width=sh[0]+'%';$('bf').style.width=sh[1]+'%';$('bc').style.width=sh[2]+'%';
+  $('lp').textContent=`たんぱく質 ${sh[0]}%`;$('lf').textContent=`脂質 ${sh[1]}%`;$('lc').textContent=`炭水化物 ${sh[2]}%`;
+  let m='';
+  if(tot>E*1.12)m='炭水化物の目安が多めになります。3食に詰め込まず、練習前後の補食（おにぎり・バナナなど）に分けてとりましょう。';
+  else if(tot<E*.88)m='この目安の量だけだとエネルギーが足りません。主食を少し増やすか、間食で補いましょう。';
+  if(st.goal==='down')m+=(m?' ':'')+'減量中も主食は急に減らさず、揚げ物や甘い間食から見直しましょう。';
+  $('msg').textContent=m;
+  Object.assign(R,{prac,goal:GOALN[st.goal],e:`約${fmt(E)}kcal（休みの日 約${fmt(Er)}kcal）`,p:`${P[0]}〜${P[1]}g`,c:`${fmt(C[0])}〜${fmt(C[1])}g`,f:`${F[0]}〜${F[1]}g`});
+  const bi=[18,30,50,65,75].filter(a=>age>=a).length-1;
+  const T=VM[st.sex],k=Math.max(1,E/EER[st.sex][bi]);
+  const fem=st.sex==='f'&&age<50;
+  const val={};
+  for(const [key] of VMN){let v=key==='Fe'&&fem?T.FeM[bi]:T[key][bi];if(key==='B1'||key==='B2')v=Math.round(v*k*10)/10;val[key]=v}
+  $('vm').innerHTML=VMN.map(([key,n,u])=>`<div><b>${n}</b><em>${key==='C'||key==='Ca'||key==='Mg'?Math.round(val[key]):val[key].toFixed(1)}<small>${u}</small></em></div>`).join('');
+  $('vmnote').textContent=st.sex==='f'?(fem?'鉄は生理がある場合の値':'鉄は生理がない場合の値'):'';
+  R.vm=VMN.map(([key,n,u])=>`${n} ${key==='C'||key==='Ca'||key==='Mg'?Math.round(val[key]):val[key].toFixed(1)}${u}`).join('、');
+  card();
+};
+/* 送る項目（カズが決める）: sex 性別, age 年代, prac 練習, goal 目的, e エネルギー, p たんぱく質, c 炭水化物, f 脂質 */
+/* ▼LINE公式アカウントのID（@から始まるベーシックID）を入れる。例：'@123abcde' */
+const LINE_ID='@167yqdei';
+const SEND=['sport','worry','prac','goal','e','p','c','f','vm','chk'];
+const LBL={sport:'競技',worry:'気になっていること',sex:'性別',age:'年代',prac:'練習',goal:'目的',e:'エネルギー（練習日）',vm:'ビタミン・ミネラル',chk:'確認でチェックした項目',p:'たんぱく質',c:'炭水化物',f:'脂質'};
+const card=()=>{
+  const on=SEND;
+  const nums=['prac','goal','e','p','c','f','vm'];
+  const keys=on.filter(k=>R[k]!==undefined&&(!R.status||!nums.includes(k)||k==='prac'||k==='goal'));
+  const rows=keys.map(k=>`<dt>${LBL[k]}</dt><dd>${esc(R[k])}</dd>`).join('');
+  $('card').innerHTML=`<p class="ct">食事チェック用の目安</p>${R.status?`<p style="margin:0 0 8px;font-weight:700">${esc(R.status)}</p>`:''}${rows?`<dl>${rows}</dl>`:(R.status?'':'<p class="empty">送る項目を選んでください。</p>')}`;
+  last='【食事チェック用の目安】\n'+(R.status?R.status+'\n':'')+keys.map(k=>`${LBL[k]}：${R[k]}`).join('\n');
+};
+for(const g of document.querySelectorAll('.seg')){
+  g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[g.dataset.k]=b.dataset.v;for(const x of g.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b?'true':'false');calc()});
+}
+for(const id of ['age','wt','freq','mins','c1','c2','c3','c4','c5','c6','sport','worry'])$(id).addEventListener('input',calc);
+for(const id of ['freq','mins'])$(id).addEventListener('change',calc);
+for(const id of ['c1','c2','c3','c4','c5','c6'])$(id).addEventListener('change',calc);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=$('worry'),v=t.value.trim();if(!v.includes(b.textContent))t.value=v?v+'／'+b.textContent:b.textContent;calc()});
+$('copy').addEventListener('click',async()=>{
+  let ok=false;
+  try{await navigator.clipboard.writeText(last);ok=true}catch(err){}
+  if(!ok){const t=document.createElement('textarea');t.value=last;t.setAttribute('readonly','');t.style.position='fixed';t.style.top='0';t.style.opacity='0';document.body.appendChild(t);t.select();t.setSelectionRange(0,last.length);try{ok=document.execCommand('copy')}catch(err){}t.remove()}
+  const m=$('manual');
+  if(LINE_ID){$('copied').textContent='LINEを開いています…';location.href='https://line.me/R/oaMessage/'+encodeURIComponent(LINE_ID)+'/?'+encodeURIComponent(last);return}
+  if(ok){m.hidden=true;$('copied').textContent='コピーしました。ページを閉じて、LINEのトークに貼り付けてください。'}
+  else{m.hidden=false;m.value=last;m.focus();m.select();$('copied').textContent='自動でコピーできませんでした。下の文章を長押しして「すべて選択」→「コピー」してください。'}
+});
+calc();
+}
+</script>
+</body>
+</html>
